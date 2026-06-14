@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>《重修龙江露桥碑记》史料标点测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", SimSun, serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            padding: 20px;
+            line-height: 1.8;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+        .tip {
+            color: #666;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .punct-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f0f4f8;
+            border-radius: 8px;
+        }
+        .punct-btn {
+            padding: 6px 14px;
+            border: 1px solid #3498db;
+            background: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .punct-btn.active {
+            background: #3498db;
+            color: #fff;
+        }
+        .content-box {
+            border: 1px solid #ddd;
+            padding: 20px;
+            min-height: 300px;
+            font-size: 17px;
+            background: #fdfdfd;
+            border-radius: 8px;
+            margin: 20px 0;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .char-span {
+            cursor: pointer;
+            display: inline-block;
+        }
+        .char-span:hover {
+            background: #e8f4fd;
+        }
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 25px 0;
+        }
+        .oper-btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .next-btn {
+            background: #27ae60;
+            color: #fff;
+        }
+        .submit-btn {
+            background: #e67e22;
+            color: #fff;
+        }
+        .reset-btn {
+            background: #95a5a6;
+            color: #fff;
+        }
+        .oper-btn:hover {
+            opacity: 0.9;
+        }
+        .result {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 20px;
+            min-height: 30px;
+        }
+        .correct {
+            color: #27ae60;
+        }
+        .error {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>《重修龙江露桥碑记》史料标点解读测试</h1>
+        <p class="tip">操作说明：先选择下方标点，点击文字即可在字后添加标点；完成后点击【提交答案】比对原文，可切换题目/重置作答</p>
+
+        <div class="punct-bar">
+            <button class="punct-btn" data-pun="，">逗号 ，</button>
+            <button class="punct-btn" data-pun="。">句号 。</button>
+            <button class="punct-btn" data-pun="；">分号 ；</button>
+            <button class="punct-btn" data-pun="：">冒号 ：</button>
+            <button class="punct-btn" data-pun="？">问号 ？</button>
+            <button class="punct-btn" data-pun="！">感叹号 ！</button>
+            <button class="punct-btn" data-pun=""">前引号 "</button>
+            <button class="punct-btn" data-pun=""">后引号 "</button>
+            <button class="punct-btn" data-pun="（">左括号 （</button>
+            <button class="punct-btn" data-pun="）">右括号 ）</button>
+            <button class="punct-btn" data-pun="、">顿号 、</button>
+        </div>
+
+        <div class="content-box" id="answerBox"></div>
+
+        <div class="btn-group">
+            <button class="oper-btn next-btn" id="nextBtn">随机下一题</button>
+            <button class="oper-btn submit-btn" id="submitBtn">提交答案比对</button>
+            <button class="oper-btn reset-btn" id="resetBtn">重置本题作答</button>
+        </div>
+
+        <div class="result" id="resultBox"></div>
+    </div>
+
+    <script>
+        const standardData = [
+            {
+                title: "片段一（明代建桥沿革）",
+                standard: "龙江桥创自前明弘治年间兵备赵公炯，寻废。嘉靖辛卯，兵备潘公润重建，以铁缆系之，《志》载《祭江文》，传颂士林。在今桥之上流二里，遗迹犹存，为旧路。嗣于万历二十八年，州牧郑人和以形家言，议改罗武塘通乱箭哨为新路。三十一年桥圮。",
+                noPunc: "龙江桥创自前明弘治年间兵备赵公炯寻废嘉靖辛卯兵备潘公润重建以铁缆系之志载祭江文传颂士林在今桥之上流二里遗迹犹存为旧路嗣于万历二十八年州牧郑人和以形家言议改罗武塘通乱箭哨为新路三十一年桥圮"
+            },
+            {
+                title: "片段二（清初损毁与重建）",
+                standard: "康熙三十七年，桥毁于火。唐公翰弼来牧是州，仍建于壶瓶口，往来称便。有协镇张友凤率弁属设塘卡于桥之左方，严汛守。后于四十五年桥复圮，行者以小舟渡。",
+                noPunc: "康熙三十七年桥毁于火唐公翰弼来牧是州仍建于壶瓶口往来称便有协镇张友凤率弁属设塘卡于桥之左方严汛守后于四十五年桥复圮行者以小舟渡"
+            },
+            {
+                title: "片段三（乾隆三十三年桥焚与朝廷处置）",
+                standard: "乾隆三十三年正月朔一日，桥焚。军事正兴，署州事唐公率绅士昼夜修筑，以李让桥田租所入并公捐，讫工具报上官。于是龙江露桥之名，上达宸听，卷宗具在，有"添大铁练二十，令垂永远"之檄。",
+                noPunc: "乾隆三十三年正月朔一日桥焚军事正兴署州事唐公率绅士昼夜修筑以李让桥田租所入并公捐讫工具报上官于是龙江露桥之名上达宸听卷宗具在有添大铁练二十令垂永远之檄"
+            },
+            {
+                title: "片段四（乾隆四十一年重修过程）",
+                standard: "今秋九月朔，余上永昌，经是桥，震撼神悸，大惧斯桥之就倾。命绅士陆自泰、王俨，以积年租人余息，鸠工庀材，铁冶、土木之工毕具，令紧束铁练十四，复新增二介于其中。",
+                noPunc: "今秋九月朔余上永昌经是桥震撼神悸大惧斯桥之就倾命绅士陆自泰王俨以积年租人余息鸠工庀材铁冶土木之工毕具令紧束铁练十四复新增二介于其中"
+            },
+            {
+                title: "片段五（修桥经费与桥田来源）",
+                standard: "是役经费皆取桥租所入，桥租田坐落喇里花家寨，岁纳河六甲粮四石六斗，年收租一千二十六箩，系善士李让所置，施入桥所，岁择缙绅之正直有身家者迭掌之，官为稽核。",
+                noPunc: "是役经费皆取桥租所入桥租田坐落喇里花家寨岁纳河六甲粮四石六斗年收租一千二十六箩系善士李让所置施入桥所岁择缙绅之正直有身家者迭掌之官为稽核"
+            }
+        ];
+
+        let currentIndex = 0;
+        let selectPunctuation = "";
+        let userContent = "";
+        const answerBox = document.getElementById("answerBox");
+        const resultBox = document.getElementById("resultBox");
+        const nextBtn = document.getElementById("nextBtn");
+        const submitBtn = document.getElementById("submitBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const punctBtns = document.querySelectorAll(".punct-btn");
+
+        punctBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                punctBtns.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                selectPunctuation = btn.dataset.pun;
+            });
+        });
+
+        function getRandomIndex() {
+            let idx;
+            do {
+                idx = Math.floor(Math.random() * standardData.length);
+            } while (idx === currentIndex && standardData.length > 1);
+            return idx;
+        }
+
+        function renderQuestion() {
+            resultBox.innerHTML = "";
+            currentIndex = getRandomIndex();
+            const nowData = standardData[currentIndex];
+            userContent = nowData.noPunc;
+            let html = `<div style="margin-bottom:10px;color:#3498db;font-weight:bold;">【${nowData.title}】</div>`;
+            for (let char of userContent) {
+                html += `<span class="char-span">${char}</span>`;
+            }
+            answerBox.innerHTML = html;
+            bindCharClick();
+        }
+
+        function bindCharClick() {
+            const charSpans = document.querySelectorAll(".char-span");
+            charSpans.forEach((span, idx) => {
+                span.addEventListener("click", () => {
+                    if (!selectPunctuation) {
+                        resultBox.innerHTML = '<span class="error">请先选择上方标点符号！</span>';
+                        return;
+                    }
+                    const allChars = Array.from(document.querySelectorAll(".char-span"));
+                    let newHtml = "";
+                    allChars.forEach((c, i) => {
+                        newHtml += c.outerHTML;
+                        if (i === idx) {
+                            newHtml += selectPunctuation;
+                        }
+                    });
+                    answerBox.innerHTML = newHtml;
+                    bindCharClick();
+                });
+            });
+        }
+
+        function checkAnswer() {
+            const userText = answerBox.innerText.trim();
+            const standardText = standardData[currentIndex].standard.trim();
+            resultBox.innerHTML = "";
+            if (userText === standardText) {
+                resultBox.innerHTML = '<span class="correct">✅ 答案完全正确！标点断句与原文一致</span>';
+            } else {
+                resultBox.innerHTML = `<span class="error">❌ 标点断句存在差异，请对照原文修改<br>参考原文：${standardText}</span>`;
+            }
+        }
+
+        function resetQuestion() {
+            resultBox.innerHTML = "";
+            const nowData = standardData[currentIndex];
+            let html = `<div style="margin-bottom:10px;color:#3498db;font-weight:bold;">【${nowData.title}】</div>`;
+            for (let char of nowData.noPunc) {
+                html += `<span class="char-span">${char}</span>`;
+            }
+            answerBox.innerHTML = html;
+            bindCharClick();
+        }
+
+        nextBtn.addEventListener("click", renderQuestion);
+        submitBtn.addEventListener("click", checkAnswer);
+        resetBtn.addEventListener("click", resetQuestion);
+
+        window.onload = renderQuestion;
+    </script>
+</body>
+</html>
